@@ -137,7 +137,15 @@ const statusRequests = new NativeStatusRequests();
 const quitGate = new AppQuitGate();
 const draftExit = new DraftExitRequests((token) => {
   const window = windows.get('recorder');
-  if (!window || window.isDestroyed() || window.webContents.isLoadingMainFrame()) {
+  // Only the review and editor views hold drafts; any other view (or a renderer
+  // that is gone) has nothing to save and must never block Quit.
+  if (
+    !window ||
+    window.isDestroyed() ||
+    window.webContents.isLoadingMainFrame() ||
+    window.webContents.isCrashed() ||
+    !['review', 'editor'].includes(primaryView)
+  ) {
     draftExit.reply(token);
     return;
   }
