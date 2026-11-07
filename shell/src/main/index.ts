@@ -657,8 +657,14 @@ function appBundlePath() {
 }
 let appIconImage: Electron.NativeImage | undefined;
 async function loadAppIcon() {
-  const bundle = appBundlePath();
-  if (!appIconImage && bundle) appIconImage = await app.getFileIcon(bundle, { size: 'large' });
+  // Not app.getFileIcon: on a .app bundle it trips a Chromium check and crashes Rushes.
+  if (!appIconImage) {
+    const source = app.isPackaged
+      ? join(process.resourcesPath, 'app-icon.png')
+      : join(__dirname, '../../build/icon.png');
+    const image = nativeImage.createFromPath(source);
+    if (!image.isEmpty()) appIconImage = image.resize({ width: 128, height: 128 });
+  }
   return appIconImage;
 }
 /**
