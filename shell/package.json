@@ -1,6 +1,6 @@
 {
   "name": "rushes-desktop",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "private": true,
   "license": "MIT",
   "description": "Rushes native recording desktop shell",
