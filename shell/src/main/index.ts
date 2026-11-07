@@ -627,16 +627,24 @@ function queueBubbleWrite(write: () => Promise<void>) {
   bubbleWrites = next;
   return next;
 }
-/** Opens the separate permissions window. Without screen or camera access it is the only window. */
-function showPermissions(blocking: boolean) {
-  if (blocking) windows.get('recorder')?.hide();
+/** True while the launch Access window stands in for the recorder. */
+let accessGateOpen = false;
+/**
+ * Opens the separate Access window. At launch (`gate`) it replaces the recorder,
+ * which stays hidden until the person presses Continue or closes the window.
+ */
+function showPermissions(gate: boolean) {
+  if (gate) {
+    accessGateOpen = true;
+    windows.get('recorder')?.hide();
+  }
   const existing = windows.get('permissions');
   if (existing && !existing.isDestroyed()) {
     existing.show();
     existing.focus();
-    return;
+    return existing;
   }
-  windowFor('permissions', {
+  const w = windowFor('permissions', {
     width: 560,
     height: 640,
     minWidth: 560,
@@ -649,6 +657,29 @@ function showPermissions(blocking: boolean) {
     title: 'Rushes Access',
     backgroundColor: '#ffffff',
   });
+  w.on('closed', () => {
+    windows.get('access-helper')?.close();
+    if (!accessGateOpen || quitting) return;
+    accessGateOpen = false;
+    // Closed without Continue: open the recorder if Rushes can record at all.
+    void supervisor.client
+      .request('permissions.check')
+      .then((access: Record<string, string>) => {
+        if (permissionGate(access).canRecord && !quitting) windowFor('recorder');
+      })
+      .catch(() => {});
+  });
+  return w;
+}
+/** While the launch Access window is open, requests for the recorder show it instead. */
+function recorderOrAccess() {
+  const access = windows.get('permissions');
+  if (accessGateOpen && access && !access.isDestroyed()) {
+    access.show();
+    access.focus();
+    return;
+  }
+  windowFor('recorder');
 }
 /** The installed .app bundle, or undefined when running from a development checkout. */
 function appBundlePath() {
@@ -703,9 +734,12 @@ async function showAccessHelper() {
     if (!w.isDestroyed()) w.close();
   }, 5 * 60_000);
 }
+/** True when a permission is missing and the Access window opened in place of the recorder. */
 async function checkPermissionsAtLaunch() {
   const gate = permissionGate(await supervisor.client.request('permissions.check'));
-  if (gate.missing.length) showPermissions(!gate.canRecord);
+  if (!gate.missing.length) return false;
+  showPermissions(true);
+  return true;
 }
 async function hideCameraBubble() {
   ++feedbackRefresh;
@@ -964,7 +998,7 @@ function trayUpdate() {
       {
         label: state === 'idle' ? 'New recording' : 'Stop recording',
         click: () => {
-          if (state === 'idle') windowFor('recorder');
+          if (state === 'idle') recorderOrAccess();
           else void requestControl('record.stop');
         },
       },
@@ -1123,7 +1157,7 @@ async function ready() {
   icon.setTemplateImage(true);
   tray = new Tray(icon);
   tray.on('click', () => {
-    if (state === 'idle') windowFor('recorder');
+    if (state === 'idle') recorderOrAccess();
     else void requestControl('record.stop');
   });
   trayUpdate();
@@ -1444,6 +1478,7 @@ async function ready() {
         const gate = permissionGate(await supervisor.client.request('permissions.check'));
         if (!gate.canRecord)
           throw new Error('Allow Screen Recording or Camera so Rushes has something to record.');
+        accessGateOpen = false;
         windows.get('permissions')?.close();
         windows.get('access-helper')?.close();
         windowFor('recorder');
@@ -1976,6 +2011,7 @@ async function ready() {
       message: 'Native engine disconnected. Relaunch Rushes to reconnect.',
     });
   });
+  let launchGated = false;
   try {
     await supervisor.start();
     engineReady = true;
@@ -1996,9 +2032,10 @@ async function ready() {
     }
     broadcast({ event: 'engine-ready' });
     if (!supervisor.active)
-      void checkPermissionsAtLaunch().catch((error) =>
-        console.error('[Rushes] Permission check failed', String(error)),
-      );
+      launchGated = await checkPermissionsAtLaunch().catch((error) => {
+        console.error('[Rushes] Permission check failed', String(error));
+        return false;
+      });
     void syncIdlePreview();
     viewNotifications.start();
     updates.checker.start();
@@ -2027,7 +2064,7 @@ async function ready() {
       }
     }
   });
-  windowFor('recorder');
+  if (!launchGated) windowFor('recorder');
   globalShortcut.register('CommandOrControl+Shift+R', () => {
     if (state === 'idle') {
       const recorder = windowFor('recorder');
@@ -2324,13 +2361,14 @@ else {
   app.on('activate', () => {
     if (!engineReady || quitting || (captureBusy() && state !== 'finishing')) return;
     const main = windows.get('recorder');
-    if (!main || main.isDestroyed() || !main.isVisible() || main.isMinimized())
+    if (accessGateOpen) recorderOrAccess();
+    else if (!main || main.isDestroyed() || !main.isVisible() || main.isMinimized())
       windowFor(primaryView);
   });
   app.on('second-instance', (_event, argv) => {
     const url = argv.find((value) => value.startsWith('rushes:'));
     if (url) void routeURL(url);
-    else windowFor('recorder');
+    else recorderOrAccess();
   });
   void app.whenReady().then(ready);
 }
