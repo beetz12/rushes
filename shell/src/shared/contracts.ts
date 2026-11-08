@@ -101,6 +101,7 @@ export const windowSchema = z
       'permissions-done',
       'access-helper',
       'access-helper-close',
+      'access-helper-kind',
       'acknowledgements',
       'quit',
     ]),

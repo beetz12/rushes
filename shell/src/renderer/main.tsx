@@ -1082,14 +1082,24 @@ function PermissionsWindow() {
     setError('');
     try {
       const before = access[key];
-      await api.request(access[key] === 'denied' ? 'permissions.settings' : 'permissions.request', {
-        permission: key,
-      });
-      const after: Record<string, string> = await api.request('permissions.check');
-      setAccess(after);
-      // Whenever access is still off, System Settings is open: offer the drag card.
-      if (after[key] !== 'granted' && (key === 'screen' || before !== 'granted'))
-        await api.window('access-helper');
+      const result = await api.request(
+        access[key] === 'denied' ? 'permissions.settings' : 'permissions.request',
+        { permission: key },
+      );
+      // Offer the drag card only when System Settings actually opened for this input
+      // and, after macOS has had a moment to record a grant, it is still off.
+      const settingsOpened =
+        before === 'denied' || key === 'screen' || result?.settingsOpened === true;
+      if (settingsOpened) {
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        const after: Record<string, string> = await api.request('permissions.check');
+        setAccess(after);
+        if (after[key] !== 'granted')
+          await api.window(
+            'access-helper',
+            accessRows.findIndex((row) => row.key === key),
+          );
+      } else await check();
     } catch (e) {
       setError(String(e).replace(/^Error: /, ''));
     } finally {
@@ -1175,14 +1185,39 @@ function PermissionsWindow() {
     </div>
   );
 }
+const helperSteps: Record<string, { pane: string; list: string }> = {
+  screen: { pane: 'Screen & System Audio Recording', list: 'Screen & System Audio Recording' },
+  camera: { pane: 'Camera', list: 'apps allowed to use the camera' },
+  microphone: { pane: 'Microphone', list: 'apps allowed to use the microphone' },
+};
 function AccessHelper() {
   const [icon, setIcon] = useState('');
+  const [kind, setKind] = useState('screen');
   useEffect(() => {
     void api
       .appIcon()
       .then((value) => setIcon(typeof value === 'string' ? value : ''))
       .catch(() => {});
+    void api
+      .window('access-helper-kind')
+      .then((value: unknown) => {
+        if (typeof value === 'string' && helperSteps[value]) setKind(value);
+      })
+      .catch(() => {});
   }, []);
+  useEffect(() => {
+    // Close as soon as macOS reports this input allowed.
+    const timer = setInterval(() => {
+      void api
+        .request('permissions.check')
+        .then((access: Record<string, string>) => {
+          if (access[kind] === 'granted') void api.window('access-helper-close');
+        })
+        .catch(() => {});
+    }, 1500);
+    return () => clearInterval(timer);
+  }, [kind]);
+  const step = helperSteps[kind];
   return (
     <div className="access-helper">
       <div
@@ -1198,8 +1233,11 @@ function AccessHelper() {
         <span>Rushes</span>
       </div>
       <div className="access-helper-text">
-        <strong>Drag Rushes into the list</strong>
-        <span>Drop it on the list in System Settings, then turn it on.</span>
+        <strong>Rushes not in the {step.pane} list?</strong>
+        <span>
+          In System Settings → Privacy &amp; Security → {step.pane}, drag this icon onto the list of{' '}
+          {step.list === step.pane ? 'apps' : step.list}, then switch Rushes on.
+        </span>
       </div>
       <button
         className="access-helper-close"

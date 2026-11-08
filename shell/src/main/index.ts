@@ -710,7 +710,14 @@ async function loadAppIcon() {
  * A small floating card with the Rushes icon, shown while System Settings is open,
  * so the person can drag Rushes into a privacy list when it is not listed yet.
  */
-async function showAccessHelper() {
+const accessKinds = ['screen', 'camera', 'microphone'] as const;
+/** The input the drag card is helping with; the card closes itself once it is allowed. */
+let accessHelperKind: (typeof accessKinds)[number] = 'screen';
+async function showAccessHelper(kind: (typeof accessKinds)[number]) {
+  // Never offer the card for access that is already allowed.
+  const access = await supervisor.client.request('permissions.check').catch(() => ({}));
+  if ((access as Record<string, string>)[kind] === 'granted') return;
+  accessHelperKind = kind;
   await loadAppIcon().catch(() => undefined);
   const existing = windows.get('access-helper');
   if (existing && !existing.isDestroyed()) {
@@ -718,8 +725,8 @@ async function showAccessHelper() {
     return;
   }
   const area = screen.getPrimaryDisplay().workArea;
-  const width = 360,
-    height = 112;
+  const width = 460,
+    height = 136;
   const w = windowFor('access-helper', {
     width,
     height,
@@ -1356,8 +1363,10 @@ async function ready() {
       systemPreferences.getMediaAccessStatus(mediaPermission) !== 'granted'
     ) {
       const url = result?.details?.[mediaPermission]?.settingsURL;
-      if (typeof url === 'string' && new URL(url).protocol === 'x-apple.systempreferences:')
+      if (typeof url === 'string' && new URL(url).protocol === 'x-apple.systempreferences:') {
         await shell.openExternal(url);
+        result = { ...result, settingsOpened: true };
+      }
     }
     if (request.cmd === 'permissions.settings' && result.url) {
       const u = new URL(result.url);
@@ -1483,7 +1492,9 @@ async function ready() {
       case 'permissions':
         return showPermissions(false);
       case 'access-helper':
-        return showAccessHelper();
+        return showAccessHelper(accessKinds[v.value ?? 0] ?? 'screen');
+      case 'access-helper-kind':
+        return accessHelperKind;
       case 'access-helper-close':
         windows.get('access-helper')?.close();
         return;
