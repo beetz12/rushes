@@ -1312,7 +1312,12 @@ async function ready() {
       mediaPermission &&
       systemPreferences.getMediaAccessStatus(mediaPermission) === 'not-determined'
     )
-      await systemPreferences.askForMediaAccess(mediaPermission).catch(() => false);
+      // macOS sometimes never shows the prompt (for example for a rebuilt, unsigned app);
+      // stop waiting after 8 s so the Settings fallback below can take over.
+      await Promise.race([
+        systemPreferences.askForMediaAccess(mediaPermission).catch(() => false),
+        new Promise((resolve) => setTimeout(resolve, 8000)),
+      ]);
     let result;
     try {
       // Finish idle warm-up before native acquisition takes over the camera.
@@ -1348,7 +1353,7 @@ async function ready() {
     if (
       mediaPermission &&
       result?.[mediaPermission] !== 'granted' &&
-      systemPreferences.getMediaAccessStatus(mediaPermission) === 'denied'
+      systemPreferences.getMediaAccessStatus(mediaPermission) !== 'granted'
     ) {
       const url = result?.details?.[mediaPermission]?.settingsURL;
       if (typeof url === 'string' && new URL(url).protocol === 'x-apple.systempreferences:')

@@ -1081,12 +1081,15 @@ function PermissionsWindow() {
     setBusyKey(key);
     setError('');
     try {
-      const opensSettings = access[key] === 'denied' || key === 'screen';
+      const before = access[key];
       await api.request(access[key] === 'denied' ? 'permissions.settings' : 'permissions.request', {
         permission: key,
       });
-      if (opensSettings) await api.window('access-helper');
-      await check();
+      const after: Record<string, string> = await api.request('permissions.check');
+      setAccess(after);
+      // Whenever access is still off, System Settings is open: offer the drag card.
+      if (after[key] !== 'granted' && (key === 'screen' || before !== 'granted'))
+        await api.window('access-helper');
     } catch (e) {
       setError(String(e).replace(/^Error: /, ''));
     } finally {
@@ -1125,7 +1128,7 @@ function PermissionsWindow() {
               ) : (
                 <button
                   className="primary small"
-                  disabled={!!busyKey || state === undefined}
+                  disabled={busyKey === row.key || state === undefined}
                   onClick={() => void allow(row.key)}
                 >
                   {busyKey === row.key
@@ -1196,7 +1199,7 @@ function AccessHelper() {
       </div>
       <div className="access-helper-text">
         <strong>Drag Rushes into the list</strong>
-        <span>Drop it on the Screen Recording list in System Settings, then turn it on.</span>
+        <span>Drop it on the list in System Settings, then turn it on.</span>
       </div>
       <button
         className="access-helper-close"
