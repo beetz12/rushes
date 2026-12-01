@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rushes: open source Loom alternative for Mac that gives you the files</title>
+<meta name="description" content="Rushes records screen, camera, mic and system audio as four separate files on one clock, on your Mac, with a CLI and MCP server your AI agents can drive. Free and open source.">
+<link rel="canonical" href="https://beetz12.github.io/rushes/">
+<meta property="og:title" content="Rushes: open source Loom alternative for Mac that gives you the files">
+<meta property="og:description" content="Rushes records screen, camera, mic and system audio as four separate files on one clock, on your Mac, with a CLI and MCP server your AI agents can drive. Free and open source.">
+<meta property="og:url" content="https://beetz12.github.io/rushes/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://beetz12.github.io/rushes/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Rushes", "operatingSystem": "macOS 26.4+", "applicationCategory": "MultimediaApplication", "license": "https://www.apache.org/licenses/LICENSE-2.0", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://github.com/beetz12/rushes/releases/latest", "codeRepository": "https://github.com/beetz12/rushes", "url": "https://beetz12.github.io/rushes/", "description": "Open source Loom alternative for Mac that records screen, camera, microphone and system audio as separate files, with a CLI and MCP server for AI agents."}</script>
+</head>
+<body>
+<header><img src="assets/icon.png" alt=""><a href="./">Rushes</a>
+<nav><a href="loom-alternative.html">Loom alternative</a><a href="rushes-vs-cap.html">Rushes vs Cap</a><a href="self-hosted-loom-alternative.html">Self-hosted</a><a href="https://github.com/beetz12/rushes">GitHub</a></nav></header>
+<main>
+<h1>The open source Loom alternative that gives you the files</h1>
+<p class="lead">A Loom-style screen recorder for Mac that saves your screen, camera, microphone and system audio as four separate files that start at the same instant. Local-first, no account, Apache-2.0.</p>
+<div class="tracks"><div>screen.mov</div><div>camera.mov</div><div>mic.mov</div><div>system.mov</div></div>
+<p><a class="cta" href="https://github.com/beetz12/rushes/releases/latest">Download for Mac</a><a class="cta alt" href="https://github.com/beetz12/rushes">View on GitHub</a></p>
+<p class="note">Preview builds are not yet notarized by Apple, so macOS asks you to approve the app once. <a href="https://github.com/beetz12/rushes/blob/main/docs/install.md">Install steps</a>.</p>
+<h2>Why separate files</h2>
+<p>Most recorders give you one mixed video or a link to a copy in someone else's cloud. If the recording is footage you keep editing, that is the wrong shape. Rushes writes one folder per take: four untouched tracks, a manifest with per-track offsets, the input event log, then transcripts and captions. Drop the tracks on any editor timeline at zero, or let an agent do it.</p>
+<h2>Built for AI agents</h2>
+<p>Every action is a command. A 77-command CLI with JSON output, a local control socket and an optional local MCP server let Claude, Codex or Cursor record, verify, export and share.</p>
+<pre>rushes guide --json
+rushes targets
+rushes record start --display main --camera default --mic default --duration 60 --wait
+rushes verify &lt;recording-id&gt;</pre>
+<h2>Measured, not promised</h2>
+<table><tr><th>Test</th><th>Result</th></tr>
+<tr><td>Five-minute 1080p30 share render</td><td>28.6 s (budget 75 s)</td></tr>
+<tr><td>Ten-minute editor-tracks export</td><td>1.93 s (budget 2 s)</td></tr>
+<tr><td>Force-quit mid-recording</td><td>At most 1 s lost per track; take recovered on relaunch</td></tr>
+<tr><td>60 s take with two 10 s pauses</td><td>40.03 s of media on every track, within 50 ms</td></tr></table>
+<p class="note">Single-run timings on generated media on one Mac; method in <a href="https://github.com/beetz12/rushes/blob/main/docs/progress/native-render-benchmark.md">the benchmark notes</a>.</p>
+<h2>Compare</h2>
+<p><a href="loom-alternative.html">Rushes as a Loom alternative</a> | <a href="rushes-vs-cap.html">Rushes vs Cap</a> | <a href="self-hosted-loom-alternative.html">Self-hosted sharing</a></p>
+</main>
+<footer>Rushes is open source under the Apache-2.0 license. Early alpha, macOS 26.4 or later. "Rushes" is a trademark of David He. Loom, Cap and other names belong to their owners and are used here only to compare.</footer>
+</body>
+</html>

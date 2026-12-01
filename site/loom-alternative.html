@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loom alternative for Mac that keeps your files local | Rushes</title>
+<meta name="description" content="Looking for a free Loom alternative for Mac? Rushes records screen, camera, mic and system audio as separate files on your Mac, with no account and no length cap. Open source.">
+<link rel="canonical" href="https://beetz12.github.io/rushes/loom-alternative.html">
+<meta property="og:title" content="Loom alternative for Mac that keeps your files local | Rushes">
+<meta property="og:description" content="Looking for a free Loom alternative for Mac? Rushes records screen, camera, mic and system audio as separate files on your Mac, with no account and no length cap. Open source.">
+<meta property="og:url" content="https://beetz12.github.io/rushes/loom-alternative.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://beetz12.github.io/rushes/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Rushes", "operatingSystem": "macOS 26.4+", "applicationCategory": "MultimediaApplication", "license": "https://www.apache.org/licenses/LICENSE-2.0", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://github.com/beetz12/rushes/releases/latest", "codeRepository": "https://github.com/beetz12/rushes", "url": "https://beetz12.github.io/rushes/", "description": "Open source Loom alternative for Mac that records screen, camera, microphone and system audio as separate files, with a CLI and MCP server for AI agents."}</script>
+</head>
+<body>
+<header><img src="assets/icon.png" alt=""><a href="./">Rushes</a>
+<nav><a href="loom-alternative.html">Loom alternative</a><a href="rushes-vs-cap.html">Rushes vs Cap</a><a href="self-hosted-loom-alternative.html">Self-hosted</a><a href="https://github.com/beetz12/rushes">GitHub</a></nav></header>
+<main>
+<h1>The Loom alternative for Mac that gives you the files</h1>
+<p class="lead">Loom uploads every take to Loom's cloud and gives you a link. Rushes records to a folder on your Mac and gives you the files. Nothing leaves your Mac until you choose to share, and then it goes to storage you own.</p>
+<p><a class="cta" href="https://github.com/beetz12/rushes/releases/latest">Download for Mac</a><a class="cta alt" href="https://github.com/beetz12/rushes">View on GitHub</a></p>
+<p class="note">Preview builds are not yet notarized by Apple, so macOS asks you to approve the app once. <a href="https://github.com/beetz12/rushes/blob/main/docs/install.md">Install steps</a>.</p>
+<h2>Who it is for</h2>
+<ul><li>Developers recording bug reports, code walkthroughs and demos.</li>
+<li>Creators who edit their recordings and want clean screen, camera and audio tracks.</li>
+<li>Anyone who wants a recorder their AI agent can drive from the command line.</li></ul>
+<h2>Your Loom habits, in Rushes</h2>
+<table><tr><th>In Loom you...</th><th>In Rushes you...</th></tr>
+<tr><td>Click the menu bar icon</td><td>Click the Rushes menu bar icon. The recorder opens.</td></tr>
+<tr><td>Pick Screen + Cam, Screen only or Cam only</td><td>Pick the same three modes.</td></tr>
+<tr><td>Pause, resume, restart a take</td><td>Use the floating bar, or Shift-Cmd-P to pause and Shift-Cmd-R to start and stop.</td></tr>
+<tr><td>Trim, remove fillers and silences</td><td>Open Edit video: trim, split, Remove fillers, Remove silence.</td></tr>
+<tr><td>Read the transcript, get a title and chapters</td><td>Transcripts, titles, summaries and chapters are made on your Mac.</td></tr>
+<tr><td>Copy a share link with a password or expiry</td><td>Share from Review after a one-time sharing setup (your Cloudflare Worker or S3 bucket).</td></tr>
+<tr><td>Download the video</td><td>Export MP4, MOV, a YouTube preset, GIF, audio only, or the four original tracks.</td></tr></table>
+<h2>What you get that Loom does not give you</h2>
+<ul><li><strong>Four separate original files</strong> on one clock, re-editable in any editor, years later.</li>
+<li><strong>No upload limits and no recording length cap.</strong> Your disk is the limit.</li>
+<li><strong>Crash safety.</strong> If the app or the Mac dies mid-take, you lose at most one second.</li>
+<li><strong>A CLI and MCP server.</strong> Agents can start, stop, export and share.</li></ul>
+<h2>What Rushes does not do yet</h2>
+<p>Read this before you cancel Loom.</p>
+<ul><li>No notarized installer yet: macOS asks you to approve the preview once.</li>
+<li>No zero-setup sharing: you set up your own storage once (about 15 minutes).</li>
+<li>No viewer names, team workspaces or shared library. It is a single-person tool today.</li>
+<li>No Chrome extension, iOS app or Windows app.</li>
+<li>Loom import brings the videos only, not comments, reactions or view counts.</li></ul>
+<p>The full habit map is in <a href="https://github.com/beetz12/rushes/blob/main/docs/coming-from-loom.md">Coming from Loom</a>.</p>
+<h2>FAQ</h2>
+<p><strong>Is Rushes free?</strong> Yes. The recorder is open source under Apache-2.0, with no account and no limits on local recording.</p>
+<p><strong>Does it work on Windows?</strong> Not yet. Rushes needs macOS 26.4 or later.</p>
+<p><strong>Can I share a link like Loom?</strong> Yes, after you deploy a small Cloudflare Worker or connect an S3-compatible bucket. Until then, Copy video file puts the MP4 on your clipboard.</p>
+</main>
+<footer>Rushes is open source under the Apache-2.0 license. Early alpha, macOS 26.4 or later. "Rushes" is a trademark of David He. Loom, Cap and other names belong to their owners and are used here only to compare.</footer>
+</body>
+</html>
