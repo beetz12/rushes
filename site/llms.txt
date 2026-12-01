@@ -1,0 +1,9 @@
+# Rushes
+
+> Open source (Apache-2.0) Loom alternative for macOS that records screen, camera, microphone and system audio as four separate files on one clock, local-first, with a 77-command CLI and a local MCP server for AI agents. Early alpha.
+
+- [Home](https://beetz12.github.io/rushes/): what Rushes is and measured performance
+- [Loom alternative](https://beetz12.github.io/rushes/loom-alternative.html): Loom habits mapped to Rushes, and what it does not do yet
+- [Rushes vs Cap](https://beetz12.github.io/rushes/rushes-vs-cap.html): sourced comparison with Cap
+- [Self-hosted sharing](https://beetz12.github.io/rushes/self-hosted-loom-alternative.html): Cloudflare Worker or S3 sharing
+- [Source code](https://github.com/beetz12/rushes)

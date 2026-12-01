@@ -1,0 +1,66 @@
+{
+  "repo": "beetz12/rushes",
+  "date": "2026-12-01",
+  "keyword": "loom alternative",
+  "stars": 0,
+  "forks": 0,
+  "open_issues": 2,
+  "pushed_at": "2026-11-09T06:39:22Z",
+  "checks": [
+    {
+      "check": "description",
+      "status": "FAIL",
+      "detail": "empty"
+    },
+    {
+      "check": "topics",
+      "status": "FAIL",
+      "detail": "0: none"
+    },
+    {
+      "check": "homepage",
+      "status": "FAIL",
+      "detail": "empty"
+    },
+    {
+      "check": "license",
+      "status": "PASS",
+      "detail": "Apache-2.0"
+    },
+    {
+      "check": "visibility",
+      "status": "PASS",
+      "detail": "public"
+    },
+    {
+      "check": "social_preview",
+      "status": "SKIP",
+      "detail": "no API; check Settings > General > Social preview"
+    },
+    {
+      "check": "release",
+      "status": "WARN",
+      "detail": "v0.2.6 prerelease=True assets=['Rushes-0.2.6-arm64-unsigned-preview.dmg', 'Rushes-0.2.6-arm64-unsigned-preview.zip', 'SHA256SUMS.txt']; signing/notarization not checkable here"
+    },
+    {
+      "check": "readme_keyword",
+      "status": "WARN",
+      "detail": "not in first 600 chars"
+    },
+    {
+      "check": "good_first_issues",
+      "status": "WARN",
+      "detail": "0 open"
+    },
+    {
+      "check": "community_files",
+      "status": "PASS",
+      "detail": "all present"
+    },
+    {
+      "check": "traffic_14d",
+      "status": "PASS",
+      "detail": "views=1 uniques=1"
+    }
+  ]
+}

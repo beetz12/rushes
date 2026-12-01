@@ -2,7 +2,7 @@
 
 # Rushes
 
-**A Loom-style screen recorder that gives you the files.**
+**The open source Loom alternative for Mac that gives you the files.**
 
 Screen, camera, microphone and system audio — four separate track files on one
 shared clock, local-first on your Mac, drivable by your AI agents.
@@ -12,7 +12,7 @@ shared clock, local-first on your Mac, drivable by your AI agents.
 ![Platform: macOS](https://img.shields.io/badge/platform-macOS%2026.4%2B-333333.svg)
 ![Status: early alpha](https://img.shields.io/badge/status-early%20alpha-d69e2e.svg)
 
-[Features](#features) · [Why Rushes](#why-rushes) · [Coming from Loom](docs/coming-from-loom.md) ·
+[Website](https://beetz12.github.io/rushes/) · [Features](#features) · [Why Rushes](#why-rushes) · [Coming from Loom](docs/coming-from-loom.md) ·
 [Agents](#built-for-agents) · [Get started](#get-started) · [Sharing](#sharing-and-self-hosting) ·
 [Status](#status-and-roadmap) · [Clean-room](#clean-room-provenance) ·
 [Contributing](#contributing)
@@ -140,7 +140,7 @@ open the `copyleft_paths` files inside permissive repos (7 files in better-shot)
 
 Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md) — read its clean-room
 rules before your first pull request; the one gate is
-`bash scripts/check.sh`. Six starter issues are labeled
+`bash scripts/check.sh`. Starter issues are labeled
 `good first issue`. "Rushes" is a trademark of David He; forks must rename
 (see [TRADEMARKS.md](TRADEMARKS.md)).
 
