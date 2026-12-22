@@ -25,7 +25,8 @@ const bounds = z.object({
 });
 const saved = z.object({ compact: bounds.optional(), workspace: bounds.optional() });
 export function windowPresentation(view: PrimaryView): WindowPresentation {
-  return view === 'recorder' || view === 'review' ? 'compact' : 'workspace';
+  // After Stop the take opens full-size, like a video page; only the recorder is compact.
+  return view === 'recorder' ? 'compact' : 'workspace';
 }
 export function primaryMinimum(mode: WindowPresentation, workArea: WindowBounds) {
   return {

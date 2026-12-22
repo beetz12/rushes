@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { normalizedPointer } from '../shared/geometry';
 import { createNativeAPI } from './native-api';
+import { jobKindLabel, jobStatusLabel, needsSpeechModel, visibleJobs } from '../shared/job-status';
 const api = window.rushes ? createNativeAPI(window.rushes) : window.rushes;
 type Run = (fn: () => Promise<unknown>) => Promise<unknown>;
 export function ProductionSettings({ run }: { run: Run }) {
@@ -452,7 +453,6 @@ export function RecordingJobs({
 }) {
   const [jobs, setJobs] = useState<any[]>([]),
     [error, setError] = useState(''),
-    [download, setDownload] = useState(false),
     [extractive, setExtractive] = useState(false);
   const completed = useRef(new Set<string>());
   const onCompletedRef = useRef(onCompleted);
@@ -494,17 +494,32 @@ export function RecordingJobs({
       clearInterval(timer);
     };
   }, [id]);
-  if (!jobs.length && !error) return null;
+  const shown = visibleJobs(jobs);
+  if (!shown.length && !error) return null;
+  const retry = (job: any, allowAssetDownload: boolean) =>
+    run(async () => {
+      await api.request('jobs.retry', {
+        jobId: job.id,
+        allowAssetDownload,
+        ...(extractive && job.kind === 'metadata' ? { metadataMode: 'extractive' } : {}),
+      });
+      const result = await api.request('jobs.list', { id });
+      setJobs(result.jobs ?? []);
+    });
   return (
-    <section className="job-status">
-      <h3>Background processing</h3>
+    <section className="job-status" aria-live="polite">
+      <h3>Processing</h3>
       {error && <p className="muted">{error}</p>}
-      {jobs.map((job) => (
+      {shown.map((job) => (
         <div className="job-row" key={job.id}>
           <span>
-            <strong>{job.kind === 'metadata' ? 'Automatic summary' : job.kind}</strong> ·{' '}
-            {job.status}
-            {job.error && (
+            <strong>{jobKindLabel(job.kind)}</strong> · {jobStatusLabel(job.status)}
+            {job.error && needsSpeechModel(job) ? (
+              <small>
+                Transcripts use Apple's on-device speech model. Download it once; your audio stays
+                on this Mac.
+              </small>
+            ) : job.error ? (
               <small>
                 {job.kind === 'metadata' && job.error?.code === 'metadata-model-required'
                   ? 'Your recording is saved. Automatic title and summary generation was unavailable. Retry it or choose the local summary option below.'
@@ -512,28 +527,17 @@ export function RecordingJobs({
                     ? job.error
                     : (job.error.message ?? job.error.code)}
               </small>
-            )}
+            ) : null}
           </span>
-          {job.status === 'failed' && (
-            <button
-              className="text-button"
-              onClick={() =>
-                run(async () => {
-                  await api.request('jobs.retry', {
-                    jobId: job.id,
-                    allowAssetDownload: download,
-                    ...(extractive && job.kind === 'metadata'
-                      ? { metadataMode: 'extractive' }
-                      : {}),
-                  });
-                  const result = await api.request('jobs.list', { id });
-                  setJobs(result.jobs ?? []);
-                })
-              }
-            >
+          {needsSpeechModel(job) ? (
+            <button className="secondary small" onClick={() => retry(job, true)}>
+              Download and transcribe
+            </button>
+          ) : job.status === 'failed' ? (
+            <button className="text-button" onClick={() => retry(job, false)}>
               Retry
             </button>
-          )}
+          ) : null}
           {['queued', 'running'].includes(job.status) && (
             <button
               className="text-button"
@@ -550,18 +554,6 @@ export function RecordingJobs({
           )}
         </div>
       ))}
-      {jobs.some(
-        (job) => job.status === 'failed' && job.error?.requiresAction === 'download-speech-model',
-      ) && (
-        <label className="check-row">
-          <input
-            type="checkbox"
-            checked={download}
-            onChange={(event) => setDownload(event.target.checked)}
-          />
-          Allow Apple speech model download on retry
-        </label>
-      )}
       {jobs.some(
         (job) =>
           job.status === 'failed' &&

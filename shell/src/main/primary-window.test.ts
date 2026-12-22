@@ -11,7 +11,7 @@ describe('one primary window with compact and workspace presentations', () => {
     expect(initial.bounds.height).toBe(620);
     expect(initial.minimum).toEqual({ width: 400, height: 600 });
     for (const view of primaryViews) expect(windowKey(view)).toBe('recorder');
-    expect(windowPresentation('review')).toBe('compact');
+    expect(windowPresentation('review')).toBe('workspace');
     expect(windowPresentation('editor')).toBe('workspace');
     expect(windowKey('bubble')).toBe('bubble');
   });
@@ -22,8 +22,8 @@ describe('one primary window with compact and workspace presentations', () => {
     const full = geometry.select('library', compact, [area]);
     expect(full.bounds).toEqual({ x: 60, y: 80, width: 1120, height: 780 });
     const edited = { x: 170, y: 110, width: 1200, height: 800 };
-    expect(geometry.select('review', edited, [area]).bounds).toEqual(compact);
-    expect(geometry.select('editor', compact, [area]).bounds).toEqual(edited);
+    expect(geometry.select('recorder', edited, [area]).bounds).toEqual(compact);
+    expect(geometry.select('review', compact, [area]).bounds).toEqual(edited);
     const reloaded = new PrimaryWindowGeometry();
     reloaded.restore(geometry.snapshot());
     expect(reloaded.select('recorder', undefined, [area]).bounds).toEqual(compact);
@@ -38,6 +38,6 @@ describe('one primary window with compact and workspace presentations', () => {
     expect(reset.select('recorder', undefined, [area]).bounds.width).toBe(420);
     const left = { x: -1920, y: -100, width: 1920, height: 1080 };
     reset.remember({ x: -1800, y: 0, width: 420, height: 620 });
-    expect(reset.select('review', undefined, [area, left]).bounds.x).toBe(-1800);
+    expect(reset.select('recorder', undefined, [area, left]).bounds.x).toBe(-1800);
   });
 });

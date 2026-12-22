@@ -709,7 +709,7 @@ function App() {
       </div>
     );
   }
-  const compact = view === 'recorder' || view === 'review';
+  const compact = view === 'recorder';
   return (
     <div className={'app ' + (compact ? 'compact-app' : '')}>
       <WindowChrome run={run} />
@@ -767,7 +767,6 @@ function App() {
       <main className="main">
         {compact && (
           <CompactHeader
-            review={view === 'review'}
             library={() => void api.window('library')}
             settings={() => void api.window('settings')}
             refresh={view === 'recorder' ? () => void run(refresh) : undefined}
@@ -1485,7 +1484,6 @@ function Library({
       <Review
         key={selected}
         id={selected}
-        compact={presentation === 'review'}
         registerNavigationGuard={registerNavigationGuard}
         back={() => {
           setSelected(null);
@@ -1606,7 +1604,7 @@ function Library({
     </>
   );
 }
-function Review({ id, back, run, setNote, trashed, compact, registerNavigationGuard }: any) {
+function Review({ id, back, run, setNote, trashed, registerNavigationGuard }: any) {
   const [mediaCheck, setMediaCheck] = useState<MediaCheck | null>(null);
   const [recording, setRecording] = useState<any>(null),
     [edit, setEdit] = useState<any>(null),
@@ -1633,7 +1631,6 @@ function Review({ id, back, run, setNote, trashed, compact, registerNavigationGu
     [transcript, setTranscript] = useState<any>(null),
     [tab, setTab] = useState('edit'),
     [selectedWords, setSelectedWords] = useState<string[]>([]),
-    [downloadModel, setDownloadModel] = useState(false),
     [currentTime, setCurrentTime] = useState(0),
     [speed, setSpeed] = useState(1),
     [playing, setPlaying] = useState(false),
@@ -2070,7 +2067,7 @@ function Review({ id, back, run, setNote, trashed, compact, registerNavigationGu
     });
   if (!recording) return <div className="empty-state">Loading recording…</div>;
   return (
-    <div className={'review-content ' + (compact ? 'quick-review' : '')}>
+    <div className="review-content">
       <div className="review-heading">
         <button
           className="back-button"
@@ -2084,7 +2081,7 @@ function Review({ id, back, run, setNote, trashed, compact, registerNavigationGu
           ← All recordings
         </button>
         <div className="review-actions">
-          <button className="primary" disabled={exportBusy} onClick={() => doExport('share')}>
+          <button className="secondary" disabled={exportBusy} onClick={() => doExport('share')}>
             <Icon name="download" />
             {exportBusy ? 'Exporting…' : 'Save video'}
           </button>
@@ -2371,52 +2368,6 @@ function Review({ id, back, run, setNote, trashed, compact, registerNavigationGu
               ))}
             </select>
           </div>
-          {compact && (
-            <div className="quick-review-actions">
-              <button className="primary" disabled={exportBusy} onClick={() => doExport('share')}>
-                <Icon name="download" />
-                {exportBusy ? 'Exporting…' : 'Save video'}
-              </button>
-              <button
-                className="secondary"
-                disabled={exportBusy}
-                onClick={() => doExport('editor-tracks')}
-              >
-                Save separate tracks
-              </button>
-              <button
-                className="secondary"
-                onClick={() =>
-                  void run(async () => {
-                    await autosave.flush();
-                    await api.window('editor');
-                  })
-                }
-              >
-                <Icon name="edit" />
-                Edit video
-              </button>
-              <button
-                className="secondary"
-                onClick={() =>
-                  void run(async () => {
-                    await autosave.flush();
-                    await api.window('recorder');
-                  })
-                }
-              >
-                New recording
-              </button>
-            </div>
-          )}
-          {!compact && (
-            <button
-              className="text-button compact-return"
-              onClick={() => void api.window('review')}
-            >
-              ← Compact review
-            </button>
-          )}
           <div className="editor-tabs">
             {['edit', 'transcript', 'clips', 'details'].map((t) => (
               <button className={tab === t ? 'active' : ''} key={t} onClick={() => setTab(t)}>
@@ -2639,10 +2590,8 @@ function Review({ id, back, run, setNote, trashed, compact, registerNavigationGu
                   onClick={() =>
                     run(async () => {
                       setTranscript(
-                        await api.request('transcript.run', {
-                          id,
-                          allowAssetDownload: downloadModel,
-                        }),
+                        // Pressing Transcribe is the consent to fetch Apple's on-device model once.
+                        await api.request('transcript.run', { id, allowAssetDownload: true }),
                       );
                     })
                   }
@@ -2653,16 +2602,9 @@ function Review({ id, back, run, setNote, trashed, compact, registerNavigationGu
               {!transcript ? (
                 <>
                   <p className="muted">
-                    Create a timed transcript from the microphone track. Audio stays on your Mac.
+                    Create a timed transcript from the microphone track. The first time, macOS
+                    downloads Apple's on-device speech model. Your audio stays on this Mac.
                   </p>
-                  <label className="check-label">
-                    <input
-                      type="checkbox"
-                      checked={downloadModel}
-                      onChange={(e) => setDownloadModel(e.target.checked)}
-                    />
-                    Allow Apple to download the local language model if needed
-                  </label>
                 </>
               ) : (
                 <>
@@ -2708,6 +2650,7 @@ function Review({ id, back, run, setNote, trashed, compact, registerNavigationGu
           )}
         </div>
         <aside className="review-sidebar">
+          <RecordingJobs id={id} run={run} onCompleted={() => void refreshAnalysis()} />
           <section className="share-section" aria-label="Share this video">
             <h3>Share this video</h3>
             <p className="muted">
@@ -3055,10 +2998,6 @@ function Review({ id, back, run, setNote, trashed, compact, registerNavigationGu
             >
               {copyBusy ? 'Preparing video file…' : 'Copy video file'}
             </button>
-          </details>
-          <details className="review-section">
-            <summary>Background processing</summary>
-            <RecordingJobs id={id} run={run} onCompleted={() => void refreshAnalysis()} />
           </details>
         </aside>
       </div>

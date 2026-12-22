@@ -44,12 +44,10 @@ export type CompactRecorderProps = {
 };
 
 export function CompactHeader({
-  review,
   library,
   settings,
   refresh,
 }: {
-  review: boolean;
   library(): void;
   settings(): void;
   refresh?(): void;
@@ -59,7 +57,7 @@ export function CompactHeader({
       <span className="compact-brand">
         <span>r</span> rushes<span className="brand-period">.</span>
       </span>
-      <nav aria-label={review ? 'Review navigation' : 'Recorder navigation'}>
+      <nav aria-label="Recorder navigation">
         {refresh && (
           <button aria-label="Refresh devices" title="Refresh devices" onClick={refresh}>
             <RefreshCw size={16} />
