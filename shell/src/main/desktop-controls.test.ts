@@ -60,7 +60,7 @@ describe('camera-only request and original export selections', () => {
     expect(recordingStartArguments(defaultOptions)).toMatchObject({
       display: 'main',
       camera: 'none',
-      mic: 'none',
+      mic: 'default',
       cursor: 'baked',
     });
     expect(

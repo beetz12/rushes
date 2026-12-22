@@ -285,9 +285,12 @@ export function CompactRecorder(p: CompactRecorderProps) {
             onChange={(event) => p.chooseMicrophone(event.target.value)}
           >
             <option value="none">Off</option>
-            {o.mic !== 'none' && !t.microphones.some((x) => x.id === o.mic) && (
-              <option value={o.mic}>Selected microphone unavailable</option>
-            )}
+            <option value="default">Default microphone</option>
+            {o.mic !== 'none' &&
+              o.mic !== 'default' &&
+              !t.microphones.some((x) => x.id === o.mic) && (
+                <option value={o.mic}>Selected microphone unavailable</option>
+              )}
             {t.microphones.map((x) => (
               <option key={x.id} value={x.id}>
                 {x.name}

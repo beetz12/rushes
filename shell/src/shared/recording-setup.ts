@@ -41,6 +41,7 @@ export function recordingReadiness(
   voiceOff: boolean;
   cameraSkipped: boolean;
   screenSkipped: boolean;
+  micSkipped: boolean;
   notice?: string;
 } {
   const wantsScreen = options.mode !== 'camera-only';
@@ -53,10 +54,13 @@ export function recordingReadiness(
     permissions.camera === 'granted';
   const screen = wantsScreen && !screenSkipped;
   const cameraSkipped = screen && options.camera !== 'none' && permissions.camera !== 'granted';
+  // The default microphone is on for everyone, so missing access leaves the voice out
+  // with a notice instead of blocking. A microphone the user picked still blocks.
+  const micSkipped = options.mic === 'default' && permissions.microphone !== 'granted';
   const tracks = [
     ...(screen ? ['Screen'] : []),
     ...(options.camera !== 'none' && !cameraSkipped ? ['Camera'] : []),
-    ...(options.mic !== 'none' ? ['Microphone'] : []),
+    ...(options.mic !== 'none' && !micSkipped ? ['Microphone'] : []),
     ...(screen && options.systemAudio ? ['System audio'] : []),
   ];
   let blockingReason: string | undefined;
@@ -74,7 +78,7 @@ export function recordingReadiness(
         : 'Allow screen recording or camera access to record.';
   else if (!screen && permissions.camera !== 'granted')
     blockingReason = 'Allow camera access to continue.';
-  else if (options.mic !== 'none' && permissions.microphone !== 'granted')
+  else if (options.mic !== 'none' && !micSkipped && permissions.microphone !== 'granted')
     blockingReason = 'Allow microphone access to continue.';
   else if (options.mode === 'window' && !options.source)
     blockingReason = 'Choose the window you want to record.';
@@ -83,14 +87,17 @@ export function recordingReadiness(
   return {
     blockingReason,
     tracks,
-    voiceOff: options.mic === 'none',
+    voiceOff: options.mic === 'none' || micSkipped,
     cameraSkipped,
     screenSkipped,
+    micSkipped,
     notice: screenSkipped
       ? 'Ready to record your camera. Screen recording access is off, so the screen is left out.'
       : cameraSkipped
         ? 'Ready to record your screen. Camera access is off, so the camera is left out.'
-        : undefined,
+        : micSkipped
+          ? 'Microphone access is off, so your voice is left out. Allow it in the access list to include it.'
+          : undefined,
   };
 }
 
@@ -105,4 +112,14 @@ export function permissionGate(permissions: Record<string, string | undefined>):
     canRecord: permissions.screen === 'granted' || permissions.camera === 'granted',
     missing: kinds.filter((kind) => permissions[kind] !== 'granted'),
   };
+}
+
+/** Plain words for a macOS permission state; never show the raw value. */
+export function permissionLabel(state: string | undefined) {
+  if (state === undefined) return 'Checking…';
+  if (state === 'granted') return 'Allowed';
+  if (state === 'denied') return 'Off in System Settings';
+  if (state === 'not-determined') return 'Not asked yet';
+  if (state === 'restricted') return 'Blocked by a device policy';
+  return 'Unknown';
 }

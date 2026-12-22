@@ -4,6 +4,7 @@ import {
   captureIntent,
   captureIntentOptions,
   permissionGate,
+  permissionLabel,
   recordingReadiness,
 } from './recording-setup';
 
@@ -89,7 +90,7 @@ describe('recording setup choices', () => {
       const readiness = recordingReadiness(withCamera, { ...granted, camera } as any, 'idle');
       expect(readiness.blockingReason).toBeUndefined();
       expect(readiness.cameraSkipped).toBe(true);
-      expect(readiness.tracks).toEqual(['Screen']);
+      expect(readiness.tracks).toEqual(['Screen', 'Microphone']);
       expect(readiness.notice).toContain('camera is left out');
     }
     expect(
@@ -107,7 +108,7 @@ describe('recording setup choices', () => {
     expect(readiness).toMatchObject({
       screenSkipped: true,
       cameraSkipped: false,
-      tracks: ['Camera'],
+      tracks: ['Camera', 'Microphone'],
     });
     expect(readiness.blockingReason).toBeUndefined();
     expect(readiness.notice).toContain('screen is left out');
@@ -131,6 +132,10 @@ describe('recording setup choices', () => {
   });
   it('describes only originals actually enabled, with an explicit voice-off warning', () => {
     expect(recordingReadiness(defaultOptions, granted, 'idle')).toMatchObject({
+      tracks: ['Screen', 'Microphone'],
+      voiceOff: false,
+    });
+    expect(recordingReadiness({ ...defaultOptions, mic: 'none' }, granted, 'idle')).toMatchObject({
       tracks: ['Screen'],
       voiceOff: true,
     });
@@ -144,5 +149,40 @@ describe('recording setup choices', () => {
       tracks: ['Screen', 'Camera', 'Microphone', 'System audio'],
       voiceOff: false,
     });
+  });
+});
+
+describe('default microphone', () => {
+  it('records without the voice, with a notice, when microphone access is missing', () => {
+    for (const microphone of ['not-determined', 'denied', undefined]) {
+      const readiness = recordingReadiness(
+        defaultOptions,
+        { ...granted, microphone } as any,
+        'idle',
+      );
+      expect(readiness.blockingReason).toBeUndefined();
+      expect(readiness).toMatchObject({ micSkipped: true, voiceOff: true, tracks: ['Screen'] });
+      expect(readiness.notice).toContain('voice is left out');
+    }
+  });
+  it('still blocks when a chosen microphone has no access', () => {
+    const readiness = recordingReadiness(
+      { ...defaultOptions, mic: 'usb-mic' },
+      { ...granted, microphone: 'denied' },
+      'idle',
+    );
+    expect(readiness.micSkipped).toBe(false);
+    expect(readiness.blockingReason).toBe('Allow microphone access to continue.');
+  });
+});
+
+describe('permission labels', () => {
+  it('uses plain words instead of raw macOS states', () => {
+    expect(permissionLabel(undefined)).toBe('Checking…');
+    expect(permissionLabel('granted')).toBe('Allowed');
+    expect(permissionLabel('denied')).toBe('Off in System Settings');
+    expect(permissionLabel('not-determined')).toBe('Not asked yet');
+    expect(permissionLabel('restricted')).toBe('Blocked by a device policy');
+    expect(permissionLabel('something-new')).toBe('Unknown');
   });
 });

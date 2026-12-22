@@ -87,6 +87,7 @@ import {
   captureIntent,
   captureIntentOptions,
   permissionGate,
+  permissionLabel,
   recordingReadiness,
   type CaptureIntent,
   type ScreenSelection,
@@ -141,6 +142,8 @@ function App() {
       history.replaceState(null, '', '#' + next);
       setView(next);
       setOpenRecording(undefined);
+      // An error belongs to the view that raised it; don't carry it to the next one.
+      dispatchError({ type: 'clear-action' });
       return true;
     } catch (error) {
       if (revision === navigationRevision.current) {
@@ -435,14 +438,16 @@ function App() {
       const readiness = recordingReadiness(options, permissions, status.state);
       if (readiness.blockingReason) throw new Error(readiness.blockingReason);
       await api.saveOptions(options);
-      // Keep the saved camera choice; this take just records without it.
-      const args = recordingStartArguments(
-        readiness.screenSkipped
-          ? { ...options, mode: 'camera-only' }
+      // Keep the saved camera and microphone choices; this take just records without them.
+      const args = recordingStartArguments({
+        ...options,
+        ...(readiness.screenSkipped
+          ? { mode: 'camera-only' as const }
           : readiness.cameraSkipped
-            ? { ...options, camera: 'none' }
-            : options,
-      );
+            ? { camera: 'none' }
+            : {}),
+        ...(readiness.micSkipped ? { mic: 'none' } : {}),
+      });
       if (options.countdownSeconds) await countdownAudio.prepare().catch(() => {});
       setCountdown(options.countdownSeconds ? 0 : null);
       try {
@@ -869,7 +874,7 @@ function App() {
                     run={run}
                     screenRequired={options.mode !== 'camera-only'}
                     cameraRequired={options.camera !== 'none'}
-                    microphoneRequired={options.mic !== 'none'}
+                    microphoneRequired={options.mic !== 'none' && options.mic !== 'default'}
                   />
                 ) : permissionGate(permissions).missing.length > 0 &&
                   Object.keys(permissions).length > 0 ? (
@@ -1282,7 +1287,7 @@ function PermissionPanel({
               {label}
               {required[key] ? ' · needed for this setup' : ' · optional'}
             </span>
-            <span className="muted">{permissions[key] ?? 'Checking…'}</span>
+            <span className="muted">{permissionLabel(permissions[key])}</span>
             {permissions[key] === 'granted' ? (
               <span className="granted">
                 <Icon name="check" />
@@ -1315,9 +1320,11 @@ function PermissionPanel({
       <button className="secondary small" onClick={() => run(refresh)}>
         Check access again
       </button>
-      <button className="text-button" onClick={() => api.window('relaunch')}>
-        Relaunch to apply a Screen Recording grant
-      </button>
+      {permissions.screen === 'denied' && (
+        <button className="text-button" onClick={() => api.window('relaunch')}>
+          Turned on Screen Recording in System Settings? Relaunch Rushes to apply it
+        </button>
+      )}
     </div>
   );
 }
@@ -3117,7 +3124,7 @@ function Settings({ permissions, refresh, run, options, updateOptions }: any) {
             run={run}
             screenRequired={options.mode !== 'camera-only'}
             cameraRequired={options.camera !== 'none'}
-            microphoneRequired={options.mic !== 'none'}
+            microphoneRequired={options.mic !== 'none' && options.mic !== 'default'}
           />
           <h3>Keyboard shortcuts</h3>
           <div className="shortcut-row">

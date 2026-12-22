@@ -185,7 +185,7 @@ export const defaultOptions: RecordingOptions = {
   mode: 'display',
   source: 'main',
   camera: 'none',
-  mic: 'none',
+  mic: 'default',
   systemAudio: false,
   autoShare: false,
   editorCommandTemplate: '',

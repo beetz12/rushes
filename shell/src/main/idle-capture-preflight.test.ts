@@ -196,10 +196,10 @@ describe('selected native feedback lifecycle', () => {
       mic: 'native',
     });
     expect(preflightInputs({ ...defaultOptions, mode: 'area', area: undefined })).toEqual({
-      mic: 'none',
+      mic: 'default',
     });
     expect(preflightInputs({ ...defaultOptions, mode: 'window', source: 'window-42' })).toEqual({
-      mic: 'none',
+      mic: 'default',
       window: 'window-42',
     });
   });
