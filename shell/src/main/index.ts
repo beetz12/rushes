@@ -81,7 +81,13 @@ import {
 protocol.registerSchemesAsPrivileged([
   {
     scheme: 'rushes-media',
-    privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true },
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      stream: true,
+      corsEnabled: true,
+    },
   },
 ]);
 const windows = new Map<string, BrowserWindow>();
@@ -1156,6 +1162,8 @@ async function ready() {
         'Accept-Ranges': 'bytes',
         'Content-Length': String(end - start + 1),
         'Cache-Control': 'private,no-store',
+        // Only Rushes' own windows load this scheme; the review page reads audio for the waveform.
+        'Access-Control-Allow-Origin': '*',
       };
       if (range) headers['Content-Range'] = `bytes ${start}-${end}/${info.size}`;
       return new Response(Readable.toWeb(createReadStream(path, { start, end })) as BodyInit, {

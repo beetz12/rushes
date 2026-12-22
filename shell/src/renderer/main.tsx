@@ -82,6 +82,8 @@ import {
 } from '../shared/live-recording';
 import { createNativeAPI } from './native-api';
 import { ShareSetupWizard } from './share-setup';
+import { Timeline } from './timeline';
+import { clickZoomCue, trimCuts, waveformPeaks, type Cut } from '../shared/timeline';
 import { cameraOffAt, DEFAULT_BUBBLE_CENTER, reviewVideoSources } from '../shared/review-video';
 import {
   captureIntent,
@@ -1757,6 +1759,32 @@ function Review({ id, back, run, setNote, trashed, registerNavigationGuard }: an
     micRef = useRef<HTMLAudioElement>(null),
     systemRef = useRef<HTMLAudioElement>(null);
   const duration = (recording?.manifest?.clock?.durationNs ?? 0) / 1e6;
+  const [peaks, setPeaks] = useState<number[]>([]),
+    [zoomPick, setZoomPick] = useState(false);
+  // Draw the microphone waveform under the timeline. Long takes skip it to keep memory low.
+  useEffect(() => {
+    const source = urls.mic ?? urls.system;
+    setPeaks([]);
+    if (!source) return;
+    let cancelled = false;
+    void (async () => {
+      const response = await fetch(source);
+      const size = Number(response.headers.get('content-length') ?? 0);
+      if (size > 64 * 1024 * 1024) return;
+      const bytes = await response.arrayBuffer();
+      if (cancelled || bytes.byteLength > 64 * 1024 * 1024) return;
+      const context = new AudioContext();
+      try {
+        const audio = await context.decodeAudioData(bytes);
+        if (!cancelled) setPeaks(waveformPeaks(audio.getChannelData(0), 240));
+      } finally {
+        void context.close();
+      }
+    })().catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [urls.mic, urls.system]);
   const videoTrack =
     recording?.manifest?.tracks?.find((t: any) => t.role === 'screen') ??
     recording?.manifest?.tracks?.find((t: any) => t.role === 'camera');
@@ -2006,6 +2034,22 @@ function Review({ id, back, run, setNote, trashed, registerNavigationGuard }: an
       }),
     );
   };
+  const cutRanges = (cuts: Cut[]) =>
+    run(async () => {
+      if (!edit) throw new Error('Open an edit document first.');
+      if (!cuts.length) return;
+      setEdit(await autosave.run(() => api.request('edit.cut', { id, cuts })));
+    });
+  const addClickZoom = (focus: [number, number]) =>
+    run(async () => {
+      if (renderedPreview) throw new Error('Switch to original tracks before adding a zoom.');
+      const cue = clickZoomCue(edit?.clips ?? [], currentTime * 1000, focus, crypto.randomUUID());
+      await fullEdit((latest) => ({
+        ...latest,
+        zoomCues: [...(latest.zoomCues ?? []), cue],
+      }));
+      setNote('Zoom added for two seconds from the playhead.');
+    });
   const split = () =>
     run(async () => {
       if (renderedPreview)
@@ -2179,13 +2223,20 @@ function Review({ id, back, run, setNote, trashed, registerNavigationGuard }: an
       <div className="review-grid">
         <div className="review-main">
           <div
-            className="player"
-            style={
-              {
-                aspectRatio: canvasAspect,
-                '--quick-player-width': String(140 * canvasAspect) + 'px',
-              } as React.CSSProperties
-            }
+            className={'player' + (zoomPick ? ' picking-zoom' : '')}
+            style={{ aspectRatio: canvasAspect }}
+            onClickCapture={(event) => {
+              if (!zoomPick) return;
+              event.preventDefault();
+              event.stopPropagation();
+              const rect = event.currentTarget.getBoundingClientRect();
+              const focus: [number, number] = [
+                (event.clientX - rect.left) / rect.width,
+                (event.clientY - rect.top) / rect.height,
+              ];
+              setZoomPick(false);
+              void addClickZoom(focus);
+            }}
           >
             {(renderedPreview || videoSources.screen) && (
               <video
@@ -2378,41 +2429,67 @@ function Review({ id, back, run, setNote, trashed, registerNavigationGuard }: an
           {tab === 'edit' ? (
             <div className="edit-panel">
               <h3>Keep the good part.</h3>
-              <p className="muted">Trim without changing your originals.</p>
-              <div className="trim-controls">
-                <label>
-                  Start{' '}
-                  <input
-                    type="number"
-                    min="0"
-                    max={end}
-                    step=".1"
-                    value={start}
-                    onChange={(e) => setStart(Number(e.target.value))}
-                  />
-                  s
-                </label>
-                <span>→</span>
-                <label>
-                  End{' '}
-                  <input
-                    type="number"
-                    min={start}
-                    max={duration / 1000}
-                    step=".1"
-                    value={end}
-                    onChange={(e) => setEnd(Number(e.target.value))}
-                  />
-                  s
-                </label>
-                <button className="secondary" onClick={applyTrim}>
-                  Apply trim
-                </button>
-              </div>
+              <p className="muted">Trim, cut and zoom without changing your originals.</p>
+              <Timeline
+                durationMs={duration}
+                clips={edit?.clips ?? []}
+                cues={edit?.zoomCues ?? []}
+                currentMs={currentTime * 1000}
+                peaks={peaks}
+                disabled={Boolean(renderedPreview) || !edit}
+                onSeek={(ms) => seek(ms / 1000)}
+                onTrim={(startMs, endMs) => {
+                  setStart(startMs / 1000);
+                  setEnd(endMs / 1000);
+                  void cutRanges(trimCuts(startMs, endMs, duration));
+                }}
+                onCut={(cut) => void cutRanges([cut])}
+              />
+              <details className="exact-trim">
+                <summary>Exact trim times</summary>
+                <div className="trim-controls">
+                  <label>
+                    Start{' '}
+                    <input
+                      type="number"
+                      min="0"
+                      max={end}
+                      step=".1"
+                      value={start}
+                      onChange={(e) => setStart(Number(e.target.value))}
+                    />
+                    s
+                  </label>
+                  <span>→</span>
+                  <label>
+                    End{' '}
+                    <input
+                      type="number"
+                      min={start}
+                      max={duration / 1000}
+                      step=".1"
+                      value={end}
+                      onChange={(e) => setEnd(Number(e.target.value))}
+                    />
+                    s
+                  </label>
+                  <button className="secondary" onClick={applyTrim}>
+                    Apply trim
+                  </button>
+                </div>
+              </details>
               <div className="edit-tools">
                 <button className="secondary" onClick={split}>
                   <Icon name="edit" size={16} />
                   Split at playhead
+                </button>
+                <button
+                  className={zoomPick ? 'primary' : 'secondary'}
+                  aria-pressed={zoomPick}
+                  disabled={Boolean(renderedPreview) || !edit}
+                  onClick={() => setZoomPick((value) => !value)}
+                >
+                  {zoomPick ? 'Click the video where to zoom…' : 'Zoom at playhead'}
                 </button>
                 <button
                   className="secondary"
@@ -2454,23 +2531,26 @@ function Review({ id, back, run, setNote, trashed, registerNavigationGuard }: an
                   Discard draft
                 </button>
               </div>
-              <ZoomEditor
-                clips={edit?.clips ?? []}
-                cues={edit?.zoomCues ?? []}
-                change={(operation) =>
-                  fullEdit((latest) => ({
-                    ...latest,
-                    zoomCues:
-                      'removeId' in operation
-                        ? latest.zoomCues.filter((cue: any) => cue.id !== operation.removeId)
-                        : [
-                            ...latest.zoomCues.filter((cue: any) => cue.id !== operation.id),
-                            operation,
-                          ],
-                  }))
-                }
-                run={run}
-              />
+              <details className="exact-trim">
+                <summary>Adjust zooms</summary>
+                <ZoomEditor
+                  clips={edit?.clips ?? []}
+                  cues={edit?.zoomCues ?? []}
+                  change={(operation) =>
+                    fullEdit((latest) => ({
+                      ...latest,
+                      zoomCues:
+                        'removeId' in operation
+                          ? latest.zoomCues.filter((cue: any) => cue.id !== operation.removeId)
+                          : [
+                              ...latest.zoomCues.filter((cue: any) => cue.id !== operation.id),
+                              operation,
+                            ],
+                    }))
+                  }
+                  run={run}
+                />
+              </details>
             </div>
           ) : tab === 'clips' ? (
             <div className="edit-panel">
