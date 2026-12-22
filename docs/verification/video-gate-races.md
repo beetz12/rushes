@@ -7,7 +7,7 @@ application, physical capture and assembled release gates.
 ## Reported native failure
 
 Only the 3,924-byte metadata log
-`/Users/dave/.goal-loop/loom-clone/host/camera-repair/installed-real-capture-1.ndjson`
+`<evidence-root>/camera-repair/installed-real-capture-1.ndjson`
 was read. Take `01M4PYD3R6P0C1NTDZVEE8MVTF` stopped after 251 ms. Camera accepted
 eight frames without drops and finalized; both audio writers finalized. Screen
 accepted eight frames, dropped two and failed with AVFoundation -11800 and

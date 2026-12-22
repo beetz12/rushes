@@ -29,7 +29,7 @@ not a link you send once.
 | | | |
 |---|---|---|
 | 🗂️ **Your files, separate** | 🤖 **Agent-drivable** | 🔒 **Local-first** |
-| Every recording is a folder with up to four untouched track files — screen, camera, mic, system audio — all starting at the same instant. Drop them on any editor timeline at zero. | A 77-command CLI with JSON output, a local control socket, and an MCP server. Start, stop, export and share from scripts and AI agents. | Recordings, transcripts and settings stay on your Mac. No account, no cloud requirement, no telemetry. Sharing goes to storage you own. The once-a-day update check asks GitHub for the latest release, sends only a generic `Rushes/<version>` User-Agent, and can be turned off in Settings. |
+| Every recording is a folder with up to four untouched track files — screen, camera, mic, system audio — all starting at the same instant. Drop them on any editor timeline at zero. | An 82-command CLI with JSON output, a local control socket, and an MCP server. Start, stop, export and share from scripts and AI agents. | Recordings, transcripts and settings stay on your Mac. No account, no cloud requirement, no telemetry. Sharing goes to storage you own. The once-a-day update check asks GitHub for the latest release, sends only a generic `Rushes/<version>` User-Agent, and can be turned off in Settings. |
 | ⚖️ **Clean-room provenance** | ⚡ **Fast where it counts** | 🛠️ **Real editing** |
 | Built from nine open-source recorders under documented clean-room rules, enforced by a check in CI. Every copied file carries its license notice. | A five-minute 1080p30 share render takes 28.6 seconds. A ten-minute editor-tracks export takes 1.93 seconds. A kill -9 mid-recording loses at most one second. | Trim and split clips, cut words from the transcript, auto-zoom from your clicks, six camera layouts, captions burned in or exported. |
 
@@ -65,7 +65,7 @@ Every action is a command. The engine serves a local control socket; the
 read the self-describing guide before anything else.
 
 ```bash
-rushes guide --json              # 77 commands, self-describing contract
+rushes guide --json              # 82 commands, self-describing contract
 rushes targets                   # displays, windows, cameras, microphones (stable ids)
 rushes record start --display main --camera default --mic default --duration 60 --wait
 rushes verify 01M4P6VE62QFYN8D6  # every track decodable, durations within 50 ms
@@ -91,12 +91,15 @@ Camera and Microphone access. ⇧⌘R starts and stops a recording; ⇧⌘P paus
 maps every Loom habit to its place in Rushes and lists what Rushes does not
 do yet.
 
-**Build from source** (macOS 26.4+, Swift 6.4, Node per each surface's
-`.nvmrc`):
+**Build from source** (Apple silicon, macOS 26.4+, full Xcode 27 with Swift
+6.4, Node per each surface's `.nvmrc`). The Command Line Tools alone are not
+enough: the engine uses Apple's FoundationModels macros, which ship only with
+Xcode. Point the build at Xcode if `xcode-select` points elsewhere:
 
 ```bash
 git clone https://github.com/beetz12/rushes.git
 cd rushes
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 swift build -c release
 .build/release/rushcore-engine --socket-path /tmp/rushes.sock &
 .build/release/rushes --socket /tmp/rushes.sock guide --json
@@ -140,8 +143,7 @@ open the `copyleft_paths` files inside permissive repos (7 files in better-shot)
 
 Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md) — read its clean-room
 rules before your first pull request; the one gate is
-`bash scripts/check.sh`. Six starter issues are labeled
-`good first issue`. "Rushes" is a trademark of David He; forks must rename
+`bash scripts/check.sh`. "Rushes" is a trademark of David He; forks must rename
 (see [TRADEMARKS.md](TRADEMARKS.md)).
 
 - `docs/research/`: clean-room notes on nine open-source recorders.

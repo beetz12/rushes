@@ -29,7 +29,7 @@ The longer take's separate-track export produced `screen.mov`, `camera.mov`,
 original byte-for-byte; offsets were zero and `editApplied` was false.
 Combined MP4 export and separate original-track export are distinct choices.
 
-Evidence lives under `/Users/dave/.goal-loop/loom-clone/host/camera-repair/`:
+Evidence lives under `<evidence-root>/camera-repair/`:
 `installed-user-take-verify.json`, `installed-real-capture-3.ndjson`,
 `installed-real-capture-3-verify.json`, `installed-user-microphone-signal.json`
 and `separate-tracks-proof.json`. This report contains no captured pixels or

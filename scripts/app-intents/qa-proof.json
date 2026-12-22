@@ -6,7 +6,7 @@
   },
   "scope": "Actual native Shortcuts execution against compile-time stub-only QA; no real capture",
   "qa_bundle_id": "com.nexai.rushes.intentqa",
-  "qa_artifact": "/Users/dave/Work/loom-clone-native-app-intents/.build/intent-main-qa/RushesAutomation.app",
+  "qa_artifact": "<worktree>/.build/intent-main-qa/RushesAutomation.app",
   "metadata_sha256": "bc6e9da077ea4695996cf6a798977f4ca864d2eb56d7481cbe096e56e3777fcd",
   "metadata_main_targets": {
     "StartRecordingIntent": 1,

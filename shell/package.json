@@ -2,7 +2,7 @@
   "name": "rushes-desktop",
   "version": "0.2.7",
   "private": true,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "description": "Rushes native recording desktop shell",
   "author": "David He",
   "main": "dist/main/index.cjs",

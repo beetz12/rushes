@@ -4,7 +4,7 @@ Both requested PLAN Phase 3 timings passed on generated media: the first uncache
 
 ## Runtime and timing boundary
 
-The root release engine and matching release CLI were used from `/Users/dave/Work/loom-clone/.build/release/`. Their SHA-256 values were checked before the measurements and again after completion, with no changes:
+The root release engine and matching release CLI were used from `<repo>/.build/release/`. Their SHA-256 values were checked before the measurements and again after completion, with no changes:
 
 - `rushcore-engine`: `5173a02872e81358e027da6f3d4bbd78cfe08b42d9fe4d28d80d17b310f8d9f9`
 - `rushes`: `17cb2354de1c1bfa5cef2f5877fe311d0105a18a0cc4c40657395e79d9bd0935`
@@ -51,6 +51,6 @@ The editor export contains all four original track files and `offsets.json` with
 
 Failed harness attempts were retained. The first assertion incorrectly expected the MP4 sample-entry label `mp4a` from CoreMedia's audio format subtype; the actual MPEG-4 AAC subtype is `aac `. A later diagnostic probe incorrectly keyed encoded video duration by raw packet PTS: the H.264 export carries a 40/600-second source edit offset while output and decoded PTS begin at zero. The exact root `verification/ProbeMedia.swift` from commit 666587c uses CMSampleBufferGetOutputPresentationTimeStamp and CMSampleBufferGetOutputDuration to match the decoded timeline; it passed unchanged on this same artifact. The extended probe adds codec and decoded frame totals without removing the root decoder/timing predicates. Its metadata check allows exactly one Float32 ULP around the nominal 30 fps field while retaining exact frame counts, count/duration rate and last-frame cadence. No renderer code or media artifact was changed for any calibration.
 
-Owned evidence is under `/Users/dave/.goal-loop/loom-clone/host/native-render-benchmark`: `result.json`, `generate.swift`, `run.py`, `continue.py`, the copied calibrated and extended probes, all subprocess stdout/stderr logs, both generated packages, the share MP4 and editor destination. `result-at-codec-assertion.json`, `result-at-raw-PTS.json`, `result-at-float-fps-assertion.json` and the failed probe logs preserve the failures. Final harness exit was 0, both measured exports exited 0, and all final duration/decode/frame-count/fast-start/preservation assertions passed.
+Owned evidence is under `<evidence-root>/native-render-benchmark`: `result.json`, `generate.swift`, `run.py`, `continue.py`, the copied calibrated and extended probes, all subprocess stdout/stderr logs, both generated packages, the share MP4 and editor destination. `result-at-codec-assertion.json`, `result-at-raw-PTS.json`, `result-at-float-fps-assertion.json` and the failed probe logs preserve the failures. Final harness exit was 0, both measured exports exited 0, and all final duration/decode/frame-count/fast-start/preservation assertions passed.
 
 Only this QA report is an intended repository change. Native sources stayed read-only; no full umbrella gate, device/UI/provider action or dependency change was performed. Root owns final signing, installation, sharing integration and any broader claim about physical captures.
