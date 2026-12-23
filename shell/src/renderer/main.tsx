@@ -82,6 +82,7 @@ import {
 } from '../shared/live-recording';
 import { createNativeAPI } from './native-api';
 import { ShareSetupWizard } from './share-setup';
+import { RushesCloudSignIn } from './rushes-cloud';
 import { Timeline } from './timeline';
 import { clickZoomCue, trimCuts, waveformPeaks, type Cut } from '../shared/timeline';
 import { cameraOffAt, DEFAULT_BUBBLE_CENTER, reviewVideoSources } from '../shared/review-video';
@@ -3227,14 +3228,21 @@ function Settings({ permissions, refresh, run, options, updateOptions }: any) {
         </section>
         <section className="settings-card">
           <div className="settings-card-header">
-            <h2>Share to your cloud</h2>
+            <h2>Sharing</h2>
             <span className={`configured ${cloud.configured ? 'yes' : ''}`}>
               {cloud.configured ? 'Configured' : 'Not configured'}
             </span>
           </div>
+          <RushesCloudSignIn
+            api={api}
+            run={run}
+            signedInAs={cloud.service === 'rushes-cloud' ? cloud.accountEmail : undefined}
+          />
+          <hr />
+          <h3>Your own storage (free)</h3>
           <p className="muted">
-            Share with Copy share link, or enable automatic sharing below. Credentials are encrypted
-            with macOS secure storage.
+            Share to a Worker or bucket in your own Cloudflare or S3 account. Credentials are
+            encrypted with macOS secure storage.
           </p>
           {sharingSetup ? (
             <ShareSetupWizard
@@ -3248,8 +3256,8 @@ function Settings({ permissions, refresh, run, options, updateOptions }: any) {
               }
             />
           ) : (
-            <button className="primary" onClick={() => setSharingSetup(true)}>
-              Set up sharing for me
+            <button className="secondary" onClick={() => setSharingSetup(true)}>
+              Set up my own sharing
             </button>
           )}
           <label className="check-label">
@@ -3264,51 +3272,59 @@ function Settings({ permissions, refresh, run, options, updateOptions }: any) {
             Off by default. Automatic links are public. Set passwords and expiry for individual
             links in Review.
           </p>
-          <label className="field">
-            Share provider
-            <select value={provider} onChange={(e) => setProvider(e.target.value)}>
-              <option value="none">Local recording only</option>
-              <option value="bucket">S3 / Cloudflare R2 bucket</option>
-              <option value="worker">Rushes share Worker</option>
-            </select>
-          </label>
-          {provider === 'bucket' ? (
+          {cloud.service !== 'rushes-cloud' && (
             <>
-              {field('endpoint', 'S3 endpoint')}
-              {field('region', 'Region')}
-              {field('bucket', 'Bucket name')}
-              {field('publicBaseURL', 'Public bucket URL')}
-              {field('accessKeyId', 'Access key ID', true)}
-              {field('secretAccessKey', 'Secret access key', true)}
+              <label className="field">
+                Share provider
+                <select value={provider} onChange={(e) => setProvider(e.target.value)}>
+                  <option value="none">Local recording only</option>
+                  <option value="bucket">S3 / Cloudflare R2 bucket</option>
+                  <option value="worker">Rushes share Worker</option>
+                </select>
+              </label>
+              {provider === 'bucket' ? (
+                <>
+                  {field('endpoint', 'S3 endpoint')}
+                  {field('region', 'Region')}
+                  {field('bucket', 'Bucket name')}
+                  {field('publicBaseURL', 'Public bucket URL')}
+                  {field('accessKeyId', 'Access key ID', true)}
+                  {field('secretAccessKey', 'Secret access key', true)}
+                </>
+              ) : provider === 'worker' ? (
+                <>
+                  {field('workerURL', 'Worker URL')}
+                  {field('token', 'Worker authorization token', true)}
+                </>
+              ) : (
+                <div className="local-only">
+                  <Icon name="folder" />
+                  <p>
+                    Videos are saved on this Mac. Configure a provider when you want share links.
+                  </p>
+                </div>
+              )}
             </>
-          ) : provider === 'worker' ? (
-            <>
-              {field('workerURL', 'Worker URL')}
-              {field('token', 'Worker authorization token', true)}
-            </>
-          ) : (
-            <div className="local-only">
-              <Icon name="folder" />
-              <p>Videos are saved on this Mac. Configure a provider when you want share links.</p>
-            </div>
           )}
           <div className="edit-tools">
-            <button
-              className="primary"
-              onClick={() =>
-                run(async () => {
-                  await api.saveCloudSettings({
-                    provider,
-                    ...(provider === 'none' ? {} : fields),
-                  } as any);
-                  setCloud(await api.cloudSettings());
-                  setFields({ region: 'auto' });
-                  setTest('Settings saved securely. Test the connection before sharing.');
-                })
-              }
-            >
-              Save settings
-            </button>
+            {cloud.service !== 'rushes-cloud' && (
+              <button
+                className="primary"
+                onClick={() =>
+                  run(async () => {
+                    await api.saveCloudSettings({
+                      provider,
+                      ...(provider === 'none' ? {} : fields),
+                    } as any);
+                    setCloud(await api.cloudSettings());
+                    setFields({ region: 'auto' });
+                    setTest('Settings saved securely. Test the connection before sharing.');
+                  })
+                }
+              >
+                Save settings
+              </button>
+            )}
             <button
               className="secondary"
               disabled={!cloud.configured}

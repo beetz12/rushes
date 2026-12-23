@@ -259,6 +259,9 @@ export const cloudSettingsSchema = z.discriminatedUnion('provider', [
     token: z.string().min(1),
     accountId: z.string().min(1).optional(),
     sessionSecret: z.string().min(32).optional(),
+    /** Set when the Worker is Rushes Cloud rather than one the user deployed. */
+    service: z.literal('rushes-cloud').optional(),
+    accountEmail: z.email().optional(),
   }),
 ]);
 export type CloudSettings = z.infer<typeof cloudSettingsSchema>;
@@ -446,7 +449,11 @@ export interface RushesAPI {
     encrypted: boolean;
     publicBaseURL?: string;
     workerURL?: string;
+    service?: 'rushes-cloud';
+    accountEmail?: string;
   }>;
+  /** Device-code sign-in to Rushes Cloud, the hosted sharing service for paid users. */
+  rushesCloud(action: 'available' | 'start' | 'cancel'): Promise<unknown>;
   saveCloudSettings(settings: CloudSettings): Promise<void>;
   testCloud(): Promise<any>;
   shareSetupAccounts(token: string): Promise<CloudflareAccount[]>;

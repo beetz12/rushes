@@ -31,6 +31,8 @@ import { bubbleForCapture, globalCaptureArea } from '../shared/geometry';
 import { EngineSupervisor } from './engine';
 import { SharingService } from './sharing';
 import { createShareDispatcher } from './share-dispatch';
+import { RushesCloudSignIn } from './rushes-cloud';
+import { RUSHES_CLOUD_URL } from '../shared/rushes-cloud';
 import { AutoShare, ViewNotifications } from './share-lifecycle';
 import { openInEditor, editorArguments } from './editor-handoff';
 import { copyVideoFile } from './file-clipboard';
@@ -1059,7 +1061,12 @@ function configurationSummary(settings: CloudSettings) {
     configured: settings.provider !== 'none',
     encrypted: safeStorage.isEncryptionAvailable(),
     ...(settings.provider === 'worker'
-      ? { endpoint: settings.workerURL, accountId: settings.accountId }
+      ? {
+          endpoint: settings.workerURL,
+          accountId: settings.accountId,
+          service: settings.service,
+          accountEmail: settings.accountEmail,
+        }
       : settings.provider === 'bucket'
         ? { endpoint: settings.endpoint }
         : {}),
@@ -1094,7 +1101,12 @@ async function saveCloud(value: unknown) {
     configured: parsed.provider !== 'none',
     encrypted: true,
     ...(parsed.provider === 'worker'
-      ? { endpoint: parsed.workerURL, accountId: parsed.accountId }
+      ? {
+          endpoint: parsed.workerURL,
+          accountId: parsed.accountId,
+          service: parsed.service,
+          accountEmail: parsed.accountEmail,
+        }
       : parsed.provider === 'bucket'
         ? { endpoint: parsed.endpoint }
         : {}),
@@ -1784,7 +1796,11 @@ async function ready() {
     ...(cloudSettings.provider === 'bucket'
       ? { publicBaseURL: cloudSettings.publicBaseURL }
       : cloudSettings.provider === 'worker'
-        ? { workerURL: cloudSettings.workerURL }
+        ? {
+            workerURL: cloudSettings.workerURL,
+            service: cloudSettings.service,
+            accountEmail: cloudSettings.accountEmail,
+          }
         : {}),
   }));
   handle('rushes:save-cloud', saveCloud);
@@ -1812,6 +1828,23 @@ async function ready() {
   });
   handle('rushes:share-setup-accounts', (token) => shareSetup.listAccounts(token));
   handle('rushes:share-setup-run', (value) => shareSetup.run(value));
+  const rushesCloud = new RushesCloudSignIn({
+    base: process.env.RUSHES_CLOUD_URL || RUSHES_CLOUD_URL,
+    allowLocalHTTP: !app.isPackaged && Boolean(process.env.RUSHES_CLOUD_URL),
+    version: app.getVersion(),
+    openExternal: (url) => shell.openExternal(url),
+    save: async (settings) => {
+      if (shares.busy()) throw new Error('Wait for the current share to finish.');
+      return saveCloud(settings);
+    },
+    emit: (state) => broadcast({ event: 'rushes-cloud', ...state }),
+  });
+  handle('rushes:rushes-cloud', async (action) => {
+    const parsed = z.enum(['available', 'start', 'cancel']).parse(action);
+    if (parsed === 'available') return rushesCloud.available();
+    if (parsed === 'cancel') return rushesCloud.cancel();
+    return rushesCloud.start();
+  });
   handle('rushes:share-setup-open', async (page) => {
     await shell.openExternal(page === 'r2' ? CLOUDFLARE_R2_PAGE : CLOUDFLARE_TOKEN_PAGE);
   });

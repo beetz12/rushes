@@ -2669,3 +2669,19 @@ textarea:focus-visible {
   outline: 3px solid #3a7bd5;
   outline-offset: 2px;
 }
+.rushes-cloud {
+  margin: 4px 0 6px;
+}
+.rushes-cloud h3 {
+  margin-bottom: 4px;
+}
+.rushes-cloud-code code {
+  display: inline-block;
+  margin: 4px 0 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #dfe3e7;
+  font-size: 20px;
+  letter-spacing: 0.12em;
+}

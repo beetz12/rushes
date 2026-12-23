@@ -44,6 +44,7 @@ const api: RushesAPI = {
   cloudSettings: () => invoke('rushes:cloud-settings'),
   saveCloudSettings: (settings) => invoke('rushes:save-cloud', settings),
   testCloud: () => invoke('rushes:test-cloud'),
+  rushesCloud: (action) => invoke('rushes:rushes-cloud', action),
   shareSetupAccounts: (token) => invoke('rushes:share-setup-accounts', token),
   shareSetupRun: (input) => invoke('rushes:share-setup-run', input),
   shareSetupOpen: (page) => invoke('rushes:share-setup-open', page),
