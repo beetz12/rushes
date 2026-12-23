@@ -124,8 +124,12 @@ Share links upload to storage you own: a small Cloudflare Worker you deploy
 once (passwords, expiry, comments, reactions, view counts, embeds), or any
 S3-compatible bucket. [docs/self-host-sharing.md](docs/self-host-sharing.md)
 walks through both. Until you set one up, **Copy video file** puts the MP4 on
-your clipboard so you can paste it anywhere. A hosted sharing tier may come
-later as a separate, optional convenience; nothing local depends on it.
+your clipboard so you can paste it anywhere.
+
+Self-hosting is free. Paid users can use **Rushes Cloud**, hosted by the
+maintainer: sign in from Settings and share without setting anything up.
+Rushes Cloud sign-in is not open yet. It is separate and optional; nothing local
+depends on it.
 
 ## Status and roadmap
 
