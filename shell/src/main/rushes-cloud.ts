@@ -30,6 +30,12 @@ export interface RushesCloudDeps {
   allowLocalHTTP?: boolean;
 }
 
+/** Rushes Cloud answers `{ error: { code } }`; a bare `{ code }` is accepted too. */
+function errorCode(data: Record<string, unknown>): string {
+  const nested = (data.error as { code?: unknown } | undefined)?.code;
+  return String(nested ?? data.code ?? '');
+}
+
 class SignInError extends Error {
   constructor(readonly code: string) {
     super(signInFailureMessage(code));
@@ -111,7 +117,7 @@ export class RushesCloudSignIn {
         { client: 'rushes-desktop', version: this.deps.version },
         controller.signal,
       );
-      if (!started.ok) throw new SignInError(String(started.data.code ?? 'UNKNOWN'));
+      if (!started.ok) throw new SignInError(errorCode(started.data) || 'UNKNOWN');
       const device = deviceCodeSchema.parse(started.data);
       if (!sameOrigin(this.deps.base, device.verificationURL, this.deps.allowLocalHTTP))
         throw new SignInError('UNTRUSTED_RESPONSE');
@@ -132,7 +138,7 @@ export class RushesCloudSignIn {
           { deviceCode: device.deviceCode },
           controller.signal,
         );
-        const code = String(polled.data.code ?? '');
+        const code = errorCode(polled.data);
         if (!polled.ok && PENDING_CODES.has(code)) {
           if (code === 'SLOW_DOWN') interval += 5000;
           continue;

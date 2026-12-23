@@ -59,7 +59,7 @@ describe('Rushes Cloud sign-in', () => {
       '/desktop/v1/config': open,
       '/desktop/v1/device': { status: 200, body: DEVICE },
       '/desktop/v1/token': [
-        { status: 428, body: { code: 'AUTHORIZATION_PENDING' } },
+        { status: 428, body: { error: { code: 'AUTHORIZATION_PENDING', message: 'Waiting' } } },
         { status: 200, body: TOKEN },
       ],
     });
