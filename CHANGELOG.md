@@ -6,7 +6,19 @@ Builds are unsigned previews until Rushes has an Apple Developer ID; see
 
 ## Unreleased
 
+### Added
+- Edit timeline: the recording's waveform with drag handles to trim, drag
+  across to select and delete a section, and click to move the playhead.
+- Zoom at playhead: click the video where the zoom should centre.
+- README screenshots.
+
 ### Changed
+- The microphone is on by default. Without microphone access Rushes records
+  without your voice and says so, instead of blocking the recording.
+- After Stop the take opens full size with one main action, Create share link.
+  Background processing is listed at the top with plain labels.
+- A transcript that needs Apple's speech model offers "Download and
+  transcribe" in one click.
 - The README build steps now state that full Xcode is required. The Command
   Line Tools alone cannot build the engine.
 - The desktop app's `package.json` now declares Apache-2.0, matching the repo

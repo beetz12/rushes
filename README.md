@@ -24,6 +24,15 @@ production, and any moment where showing the work is faster than scheduling
 another call — especially when the recording is raw material you keep editing,
 not a link you send once.
 
+<p align="center">
+  <img src="docs/images/library.png" width="49%" alt="My recordings: the library of takes, searchable by title and spoken words" />
+  <img src="docs/images/review.png" width="49%" alt="Review page after Stop: the take, background processing and Create share link" />
+</p>
+<p align="center">
+  <img src="docs/images/edit-timeline.png" width="80%" alt="Edit timeline: waveform, trim handles, a removed section and a zoom cue" />
+</p>
+<p align="center"><sub>Screenshots use a generated test pattern, not real footage.</sub></p>
+
 ## Features
 
 | | | |
@@ -31,7 +40,7 @@ not a link you send once.
 | 🗂️ **Your files, separate** | 🤖 **Agent-drivable** | 🔒 **Local-first** |
 | Every recording is a folder with up to four untouched track files — screen, camera, mic, system audio — all starting at the same instant. Drop them on any editor timeline at zero. | An 82-command CLI with JSON output, a local control socket, and an MCP server. Start, stop, export and share from scripts and AI agents. | Recordings, transcripts and settings stay on your Mac. No account, no cloud requirement, no telemetry. Sharing goes to storage you own. The once-a-day update check asks GitHub for the latest release, sends only a generic `Rushes/<version>` User-Agent, and can be turned off in Settings. |
 | ⚖️ **Clean-room provenance** | ⚡ **Fast where it counts** | 🛠️ **Real editing** |
-| Built from nine open-source recorders under documented clean-room rules, enforced by a check in CI. Every copied file carries its license notice. | A five-minute 1080p30 share render takes 28.6 seconds. A ten-minute editor-tracks export takes 1.93 seconds. A kill -9 mid-recording loses at most one second. | Trim and split clips, cut words from the transcript, auto-zoom from your clicks, six camera layouts, captions burned in or exported. |
+| Built from nine open-source recorders under documented clean-room rules, enforced by a check in CI. Every copied file carries its license notice. | A five-minute 1080p30 share render takes 28.6 seconds. A ten-minute editor-tracks export takes 1.93 seconds. A kill -9 mid-recording loses at most one second. | Trim, cut and zoom on a waveform timeline, split clips, cut words from the transcript, auto-zoom from your clicks, six camera layouts, captions burned in or exported. |
 
 ## Why Rushes
 
